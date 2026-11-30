@@ -59,18 +59,9 @@ RUN apk add --no-cache --virtual .phpize-deps $PHPIZE_DEPS \
     && chmod +x /usr/local/bin/install-php-extensions \
     && retry install-php-extensions bcmath curl dom exif fileinfo gd hash igbinary intl json mbstring mysqli opcache openssl pcre pdo_mysql pdo_sqlite redis shmop simplexml sodium soap sockets ssh2 tokenizer xml xmlreader xmlwriter zip zlib apcu ftp pspell pcntl mongodb ldap imap gmp gettext excimer ev calendar xsl sqlsrv pdo_sqlsrv pdo_pgsql
 
-# Install imagick manually for PHP 8.3
-RUN if [[ "$PHP_VERSION" == "8.3"* ]]; then \
-        git clone https://github.com/Imagick/imagick.git /usr/src/php/ext/imagick && \
-        cd /usr/src/php/ext/imagick && \
-        phpize && \
-        ./configure && \
-        make && \
-        make install && \
-        docker-php-ext-enable imagick; \
-    else \
-        retry install-php-extensions imagick; \
-    fi
+# Install imagick from its PECL release. A build from the git repository reports its
+# version as "@PACKAGE_VERSION@", and WordPress then uses GD (flywp/flywp-client-issues#128).
+RUN retry install-php-extensions imagick
 
 # Install relay last; it can't load under QEMU arm64 emulation, so skip its check there
 RUN if [ "$(uname -m)" = "aarch64" ]; then \
