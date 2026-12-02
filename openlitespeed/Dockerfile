@@ -5,6 +5,7 @@ FROM ubuntu:22.04
 ARG PHP_VERSION=8.2
 ARG LSPHP=lsphp82
 ARG OLS_VERSION=1.9.4
+ARG WP_CLI_VERSION=3.0.1
 ARG DEBIAN_FRONTEND=noninteractive
 ARG TARGETPLATFORM
 
@@ -41,10 +42,12 @@ RUN wget -O - https://repo.litespeed.sh | bash \
     rm -rf /var/lib/apt/lists/* && \
     apt-get clean && apt-get autoremove -y
 
-# Install Composer and WP-CLI (nightly until a stable release fixes https://github.com/wp-cli/wp-cli/issues/6396)
+# Install Composer and WP-CLI. WP-CLI is a pinned release, not the nightly build: the nightly
+# build changed how `wp plugin` runs on sites that already ran (flywp/flywp-client-issues#191).
 RUN wget -qO /usr/local/bin/composer https://getcomposer.org/download/latest-stable/composer.phar \
     && chmod +x /usr/local/bin/composer \
-    && wget -qO /usr/local/bin/wp https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli-nightly.phar \
+    && wget -qO /usr/local/bin/wp "https://github.com/wp-cli/wp-cli/releases/download/v${WP_CLI_VERSION}/wp-cli-${WP_CLI_VERSION}.phar" \
+    && echo "$(wget -qO- "https://github.com/wp-cli/wp-cli/releases/download/v${WP_CLI_VERSION}/wp-cli-${WP_CLI_VERSION}.phar.sha512")  /usr/local/bin/wp" | sha512sum -c - \
     && chmod +x /usr/local/bin/wp \
     && echo "alias wp='wp --allow-root'" >> /root/.bashrc
 
