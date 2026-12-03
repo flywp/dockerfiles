@@ -12,7 +12,7 @@ RUN apk add --no-cache curl \
 # A pinned release, not the nightly build. The nightly build changed how `wp plugin` runs
 # (WordPress admin context) on sites that already ran, with no test (flywp/flywp-client-issues#191).
 # 3.0.x has the fix for `wp core download` on WordPress 7 (https://github.com/wp-cli/wp-cli/issues/6396).
-# Change WP_CLI_VERSION and the version in php-structure-test.yaml together.
+# Change WP_CLI_VERSION here, in openlitespeed/Dockerfile and in both *-structure-test.yaml files together.
 FROM php:${PHP_VERSION}-cli-alpine AS wpcli_builder
 ARG WP_CLI_VERSION=3.0.1
 COPY wp-cli-packages.json /root/.wp-cli/packages/composer.json

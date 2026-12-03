@@ -44,6 +44,7 @@ RUN wget -O - https://repo.litespeed.sh | bash \
 
 # Install Composer and WP-CLI. WP-CLI is a pinned release, not the nightly build: the nightly
 # build changed how `wp plugin` runs on sites that already ran (flywp/flywp-client-issues#191).
+# Change WP_CLI_VERSION here, in php/Dockerfile and in both *-structure-test.yaml files together.
 RUN wget -qO /usr/local/bin/composer https://getcomposer.org/download/latest-stable/composer.phar \
     && chmod +x /usr/local/bin/composer \
     && wget -qO /usr/local/bin/wp "https://github.com/wp-cli/wp-cli/releases/download/v${WP_CLI_VERSION}/wp-cli-${WP_CLI_VERSION}.phar" \
