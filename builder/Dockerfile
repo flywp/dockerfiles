@@ -19,12 +19,14 @@ LABEL maintainer="Tareq Hasan <tareq@wedevs.com>"
 USER root
 
 # Node.js, npm, and the common package managers (yarn, pnpm).
+# pnpm is pinned to 11: pnpm 12 installs a shim with no shebang that its install script must
+# replace with a native binary. In this image the shim stays, so `pnpm` fails with "exec format error".
 # Installed globally under /usr/local so they are runnable by any UID — deploys
 # run this image as the site's uid:gid (--user) so build artifacts (vendor/,
 # node_modules/, public/build) are written into the bind-mounted release with
 # correct ownership.
 RUN apk add --no-cache nodejs npm \
-    && npm install -g --force yarn pnpm \
+    && npm install -g --force yarn pnpm@11 \
     && npm cache clean --force \
     && rm -rf /var/cache/apk/* /root/.npm /home/www-data/.npm
 
