@@ -9,13 +9,17 @@ RUN apk add --no-cache curl \
     && rm -rf /var/cache/apk/*
 
 # Stage for WP-CLI
-# Nightly build: the latest stable (2.12.0) breaks `wp core download` for WordPress 7
-# (https://github.com/wp-cli/wp-cli/issues/6396). Move back to wp-cli.phar once a fixed stable ships.
+# A pinned release, not the nightly build. The nightly build changed how `wp plugin` runs
+# (WordPress admin context) on sites that already ran, with no test (flywp/flywp-client-issues#191).
+# 3.0.x has the fix for `wp core download` on WordPress 7 (https://github.com/wp-cli/wp-cli/issues/6396).
+# Change WP_CLI_VERSION here, in openlitespeed/Dockerfile and in both *-structure-test.yaml files together.
 FROM php:${PHP_VERSION}-cli-alpine AS wpcli_builder
+ARG WP_CLI_VERSION=3.0.1
 COPY wp-cli-packages.json /root/.wp-cli/packages/composer.json
 RUN apk add --no-cache curl unzip \
     && curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer \
-    && curl -fsSLo wp-cli.phar https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli-nightly.phar \
+    && curl -fsSLo wp-cli.phar "https://github.com/wp-cli/wp-cli/releases/download/v${WP_CLI_VERSION}/wp-cli-${WP_CLI_VERSION}.phar" \
+    && echo "$(curl -fsSL "https://github.com/wp-cli/wp-cli/releases/download/v${WP_CLI_VERSION}/wp-cli-${WP_CLI_VERSION}.phar.sha512")  wp-cli.phar" | sha512sum -c - \
     && chmod +x wp-cli.phar \
     && mv wp-cli.phar /usr/local/bin/wp \
     && cd /root/.wp-cli/packages \

@@ -31,10 +31,10 @@ commandTests:
     args: ["--version"]
     expectedOutput: ["Composer"]
 
-  - name: "WP-CLI is installed"
+  - name: "WP-CLI is the pinned release"
     command: "wp"
     args: ["--version", "--allow-root"]
-    expectedOutput: ["WP-CLI"]
+    expectedOutput: ["WP-CLI 3\\.0\\.1"]
 
   - name: "PHP extensions are installed"
     command: "php"
