@@ -21,12 +21,14 @@ USER root
 # Node.js, npm, and the common package managers (yarn, pnpm).
 # pnpm is pinned to 11: pnpm 12 installs a shim with no shebang that its install script must
 # replace with a native binary. In this image the shim stays, so `pnpm` fails with "exec format error".
+# pnpm 11 needs Node.js 22.13+. The PHP 7.4 and 8.0 images (Alpine 3.16) have Node.js 16, so they get pnpm 8.
 # Installed globally under /usr/local so they are runnable by any UID — deploys
 # run this image as the site's uid:gid (--user) so build artifacts (vendor/,
 # node_modules/, public/build) are written into the bind-mounted release with
 # correct ownership.
 RUN apk add --no-cache nodejs npm \
-    && npm install -g --force yarn pnpm@11 \
+    && PNPM=$(node -e 'const [a, b] = process.versions.node.split(".").map(Number); console.log(a > 22 || (a === 22 && b >= 13) ? "pnpm@11" : "pnpm@8")') \
+    && npm install -g --force yarn "$PNPM" \
     && npm cache clean --force \
     && rm -rf /var/cache/apk/* /root/.npm /home/www-data/.npm
 

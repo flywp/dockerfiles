@@ -58,10 +58,12 @@ RUN apk add --no-cache ca-certificates wget gnupg && \
 COPY retry.sh /usr/local/sbin/retry
 
 # Install PHP extensions using php-extension-installer
-RUN apk add --no-cache --virtual .phpize-deps $PHPIZE_DEPS \
+# MongoDB 2.6 needs PHP 8.2+, so PHP 8.1 stays on 2.5.11. PHP_VERSION is the base image's env (e.g. 8.1.34).
+RUN case "$PHP_VERSION" in 8.1.*) MONGODB=mongodb-2.5.11 ;; *) MONGODB=mongodb ;; esac \
+    && apk add --no-cache --virtual .phpize-deps $PHPIZE_DEPS \
     && curl -L -o /usr/local/bin/install-php-extensions https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions \
     && chmod +x /usr/local/bin/install-php-extensions \
-    && retry install-php-extensions bcmath curl dom exif fileinfo gd hash igbinary intl json mbstring mysqli opcache openssl pcre pdo_mysql pdo_sqlite redis shmop simplexml sodium soap sockets ssh2 tokenizer xml xmlreader xmlwriter zip zlib apcu ftp pspell pcntl mongodb ldap imap gmp gettext excimer ev calendar xsl sqlsrv pdo_sqlsrv pdo_pgsql
+    && retry install-php-extensions bcmath curl dom exif fileinfo gd hash igbinary intl json mbstring mysqli opcache openssl pcre pdo_mysql pdo_sqlite redis shmop simplexml sodium soap sockets ssh2 tokenizer xml xmlreader xmlwriter zip zlib apcu ftp pspell pcntl $MONGODB ldap imap gmp gettext excimer ev calendar xsl sqlsrv pdo_sqlsrv pdo_pgsql
 
 # Install imagick from its PECL release. A build from the git repository reports its
 # version as "@PACKAGE_VERSION@", and WordPress then uses GD (flywp/flywp-client-issues#128).
