@@ -27,6 +27,9 @@ chown -R www-data:www-data /var/www/.wp-cli /var/www/.composer || echo "Warning:
 chown -R www-data:www-data /var/www/html
 chown www-data:www-data /var/lib/php/sessions
 chown -R lsadm:lsadm /usr/local/lsws
+# The workers (www-data) must reach the suEXEC socket admin/cgid/cgid.sock.<pid> (OpenLiteSpeed 1.9.6+).
+# The OpenLiteSpeed installer gives these directories the web server group.
+chgrp www-data /usr/local/lsws/admin/tmp /usr/local/lsws/admin/cgid
 chown -R www-data:www-data /usr/local/lsws/cachedata
 
 # Start OpenLiteSpeed
