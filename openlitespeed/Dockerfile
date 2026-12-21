@@ -4,7 +4,7 @@ FROM ubuntu:22.04
 # Set ARGs for customization
 ARG PHP_VERSION=8.2
 ARG LSPHP=lsphp82
-ARG OLS_VERSION=1.9.4
+ARG OLS_VERSION=1.9.6
 ARG WP_CLI_VERSION=3.0.1
 ARG DEBIAN_FRONTEND=noninteractive
 ARG TARGETPLATFORM
@@ -53,7 +53,8 @@ RUN wget -qO /usr/local/bin/composer https://getcomposer.org/download/latest-sta
     && echo "alias wp='wp --allow-root'" >> /root/.bashrc
 
 # Clearing Group ID 1000 for later use
-RUN groupmod -g 999 lsadm
+# GID 999 is not free: OpenLiteSpeed 1.9.6+ creates the lswrkr group with it.
+RUN groupmod -g 998 lsadm
 
 # Create necessary directories
 RUN mkdir -p /var/www/html/public /var/www/html/logs \
