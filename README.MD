@@ -145,7 +145,7 @@ while the long-running runtime containers stay lean.
 
 #### Supported Versions
 
-Mirrors the PHP images: 7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5.
+8.1, 8.2, 8.3, 8.4, 8.5. The 7.4 and 8.0 builders are no longer built (Node.js 16); their last images stay on Docker Hub.
 
 #### Getting the images
 

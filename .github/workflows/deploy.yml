@@ -43,6 +43,7 @@ jobs:
     outputs:
       php: ${{ steps.matrix.outputs.php }}
       openlitespeed: ${{ steps.matrix.outputs.openlitespeed }}
+      builder: ${{ steps.matrix.outputs.builder }}
     steps:
       - name: Create matrix
         id: matrix
@@ -61,10 +62,15 @@ jobs:
           else
             ols='[]'
           fi
+          # No builder for PHP 7.4 and 8.0: their Alpine 3.16 has Node.js 16, which current pnpm and
+          # front-end tools do not support. Their last builder images stay on Docker Hub.
+          builder=$(jq -c 'map(select(. != "7.4" and . != "8.0"))' <<< "$php")
           echo "php=$php" >> "$GITHUB_OUTPUT"
+          echo "builder=$builder" >> "$GITHUB_OUTPUT"
           echo "openlitespeed=$ols" >> "$GITHUB_OUTPUT"
           echo "PHP: $php"
           echo "OpenLiteSpeed: $ols"
+          echo "Builder: $builder"
 
   build-php:
     needs: setup
@@ -300,11 +306,11 @@ jobs:
     runs-on: ubuntu-latest
     # Builder is FROM meghsh/php:<version>, so the PHP image must be pushed first.
     needs: [setup, merge-php]
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.setup.outputs.builder != '[]' }}
     strategy:
       fail-fast: false
       matrix:
-        php_version: ${{ fromJSON(needs.setup.outputs.php) }}
+        php_version: ${{ fromJSON(needs.setup.outputs.builder) }}
     env:
       IMAGE: ${{ vars.DOCKER_ORG_USERNAME || 'meghsh' }}/builder
       PHP_IMAGE: ${{ vars.DOCKER_ORG_USERNAME || 'meghsh' }}/php:${{ matrix.php_version }}${{ inputs.tag_suffix }}
