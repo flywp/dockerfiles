@@ -70,6 +70,21 @@ services:
       - "./app:/var/www/html"
 ```
 
+### ionCube Loader
+
+The x86_64 images have the ionCube Loader, but it is not enabled. ionCube has no loader for Alpine on arm64, and none for PHP 8.0.
+
+To enable it, mount an ini file that PHP reads before OPcache:
+
+```bash
+echo "zend_extension=ioncube_loader" > 00-ioncube.ini
+docker run --rm -v ./00-ioncube.ini:/usr/local/etc/php/conf.d/00-ioncube.ini meghsh/php:8.3 php -v
+```
+
+PHP turns JIT off when the loader is enabled. OPcache still works.
+
+The license is next to the loader: `ioncube_loader.LICENSE.txt`.
+
 ### Testing Images
 
 Install [Container Structure Test](https://github.com/GoogleContainerTools/container-structure-test) and run the tests:
