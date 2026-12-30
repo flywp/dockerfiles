@@ -76,6 +76,24 @@ RUN if [ "$(uname -m)" = "aarch64" ]; then \
         retry install-php-extensions relay; \
     fi
 
+# Add the ionCube Loader, but do not enable it: FlyWP enables it for each site (flywp/flywp-client-issues#197).
+# ionCube has no loader for Alpine on arm64, and none for PHP 8.0. Those images do not get the file.
+# The license of ionCube permits distribution only together with its license file, so both go in one directory.
+# ionCube answers with a web page and status 200 for a missing file, so the checksum is part of the retry.
+# Change IONCUBE_VERSION here and in php-structure-test.yaml together.
+ARG IONCUBE_VERSION=15.5.1
+ARG IONCUBE_SHA256=5c7d7913ceca745253d4bf99df3e7d11b16db34fca4fd6dc16feccd642ecdf8b
+RUN case "$(uname -m) $PHP_VERSION" in \
+        aarch64*|*" 8.0."*) echo "No ionCube Loader for PHP $PHP_VERSION on $(uname -m)" ;; \
+        *) set -e; \
+            EXTENSION_DIR=$(php-config --extension-dir); \
+            retry sh -c 'curl -fsSL --max-time 300 -o /tmp/ioncube.tar.gz "https://downloads.ioncube.com/loader_downloads/ioncube_loaders_lin-musl_x86-64_${IONCUBE_VERSION}.tar.gz" \
+                && echo "${IONCUBE_SHA256}  /tmp/ioncube.tar.gz" | sha256sum -c -'; \
+            tar xzf /tmp/ioncube.tar.gz -C /tmp; \
+            install -m 755 "/tmp/ioncube/ioncube_loader_lin-musl_${PHP_VERSION%.*}.so" "$EXTENSION_DIR/ioncube_loader.so"; \
+            install -m 644 /tmp/ioncube/LICENSE.txt "$EXTENSION_DIR/ioncube_loader.LICENSE.txt" ;; \
+    esac
+
 # Clean up build dependencies
 RUN apk del .build-deps .phpize-deps \
     && rm -rf /tmp/* /var/cache/apk/*

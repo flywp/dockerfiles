@@ -76,6 +76,28 @@ commandTests:
     args: ["-m"]
     expectedOutput: ["relay"]
 
+  - name: "ionCube Loader is not enabled by default"
+    command: "php"
+    args: ["-v"]
+    excludedOutput: ["ionCube"]
+
+  # ionCube has no loader for Alpine on arm64, and none for PHP 8.0. It must load before OPcache.
+  - name: "ionCube Loader loads when a site enables it"
+    command: "sh"
+    args:
+      - "-c"
+      - |
+        cd "$(php-config --extension-dir)" || exit 1
+        case "$(uname -m) $PHP_VERSION" in
+          aarch64*|*" 8.0."*) [ ! -e ioncube_loader.so ] && echo ioncube-as-expected ;;
+          *) mkdir /tmp/ioncube && echo zend_extension=ioncube_loader > /tmp/ioncube/00-ioncube.ini \
+              && PHP_INI_SCAN_DIR=/tmp/ioncube: php -v | grep "ionCube PHP Loader v15\.5\.1" \
+              && PHP_INI_SCAN_DIR=/tmp/ioncube: php -m | grep "Zend OPcache" \
+              && grep -q "LICENCE AGREEMENT FOR THE IONCUBE PHP LOADER" ioncube_loader.LICENSE.txt \
+              && echo ioncube-as-expected ;;
+        esac
+    expectedOutput: ["ioncube-as-expected"]
+
   - name: "APCu PHP extension is enabled"
     command: "php"
     args: ["-m"]
